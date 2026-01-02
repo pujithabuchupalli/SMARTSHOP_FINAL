@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopSmart AI</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="main-content">
+            <div class="header">
+                <div class="logo">🛍️ ShopSmart AI</div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="wishlistBtn">❤️<span class="count" id="wishlistCount">0</span></button>
+                    <button class="icon-btn" id="cartBtn">🛒<span class="count" id="cartCount">0</span></button>
+                    <div class="user-profile"><div class="user-avatar">U</div><div>User</div></div>
+                </div>
+            </div>
+            <div class="search-section">
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search for products...">
+                    <button class="voice-btn" id="voiceBtn">🎤</button>
+                    <button class="camera-btn" id="cameraBtn">📷</button>
+                    <button class="search-btn" id="searchBtn">🔍</button>
+                </div>
+                <div class="filter-tags">
+                    <span class="filter-tag active" data-filter="all">All</span>
+                    <span class="filter-tag" data-filter="electronics">Electronics</span>
+                    <span class="filter-tag" data-filter="clothing">Clothing</span>
+                    <span class="filter-tag" data-filter="home">Home</span>
+                    <span class="filter-tag" data-filter="sports">Sports</span>
+                    <span class="filter-tag" data-filter="books">Books</span>
+                </div>
+            </div>
+            <div class="products-section">
+                <h2 class="section-title" id="sectionTitle">Featured Products</h2>
+                <div class="products-grid" id="productsGrid"></div>
+            </div>
+        </div>
+        <div class="chat-sidebar">
+            <div class="chat-header"><h3>🤖 AI Assistant</h3><p class="chat-status">Online</p></div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot">Hi! I'm your shopping assistant. How can I help you today?</div>
+            </div>
+            <div class="quick-actions">
+                <button class="quick-action" onclick="handleQuickAction('track order')">Track Order</button>
+                <button class="quick-action" onclick="handleQuickAction('return item')">Return Item</button>
+                <button class="quick-action" onclick="handleQuickAction('show cart')">View Cart</button>
+                <button class="quick-action" onclick="handleQuickAction('show wishlist')">Wishlist</button>
+            </div>
+            <div class="recommendations">
+                <h4>Recommended</h4>
+                <div class="recommendation-item" onclick="searchProducts('electronics')">
+                    <div class="rec-icon">💻</div>
+                    <div><div><b>Laptops</b></div><div style="font-size:12px">Great deals</div></div>
+                </div>
+                <div class="recommendation-item" onclick="searchProducts('clothing')">
+                    <div class="rec-icon">👕</div>
+                    <div><div><b>Winter Sale</b></div><div style="font-size:12px">Up to 50% off</div></div>
+                </div>
+            </div>
+            <div class="chat-input-container">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything...">
+                <button class="send-btn" id="sendBtn">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="wishlistModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>❤️ My Wishlist</h3><button class="close-modal" onclick="closeModal('wishlistModal')">×</button></div>
+            <div class="modal-body" id="wishlistContent"></div>
+        </div>
+    </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>🛒 Shopping Cart</h3><button class="close-modal" onclick="closeModal('cartModal')">×</button></div>
+            <div class="modal-body" id="cartContent"></div>
+            <div class="cart-footer">
+                <div class="cart-total">Total: <span id="cartTotal">$0.00</span></div>
+                <button class="checkout-btn">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="visualSearchModal" class="modal">
+        <div class="modal-content" style="padding:30px;text-align:center;">
+            <button class="close-modal" style="position:absolute;top:15px;right:20px;color:#666;" onclick="closeVisualSearch()">×</button>
+            <h3>📷 Visual Search</h3>
+            <div class="upload-area" id="uploadArea"><p>📸 Drag & drop an image or click to upload</p></div>
+            <video id="cameraVideo" autoplay></video>
+            <img id="capturedImage">
+            <canvas id="cameraCanvas" style="display:none"></canvas>
+            <div class="camera-controls">
+                <button class="camera-btn" id="startCameraBtn" onclick="startCamera()">Start Camera</button>
+                <button class="camera-btn" id="captureBtn" style="display:none" onclick="capturePhoto()">Capture</button>
+                <button class="search-btn" onclick="document.getElementById('imageUpload').click()">Upload Image</button>
+            </div>
+            <input type="file" id="imageUpload" accept="image/*" style="display:none">
+        </div>
+    </div>
+
+    <div id="orderTrackingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>📦 Order Tracking</h3><button class="close-modal" onclick="closeModal('orderTrackingModal')">×</button></div>
+            <div class="modal-body" id="orderTrackingContent"></div>
+        </div>
+    </div>
+
+    <div id="returnTrackingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>↩️ Return Tracking</h3><button class="close-modal" onclick="closeModal('returnTrackingModal')">×</button></div>
+            <div class="modal-body" id="returnTrackingContent"></div>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>💳 Checkout</h3><button class="close-modal" onclick="closeModal('paymentModal')">×</button></div>
+            <div class="modal-body" id="paymentBody">
+                <div class="payment-summary">
+                    <h4>Order Summary</h4>
+                    <div id="orderItems"></div>
+                    <div class="summary-row"><span>Subtotal:</span><span id="paySubtotal">$0.00</span></div>
+                    <div class="summary-row"><span>Shipping:</span><span>$5.00</span></div>
+                    <div class="summary-row"><span>Tax (10%):</span><span id="payTax">$0.00</span></div>
+                    <div class="summary-row total"><span>Total:</span><span id="payTotal">$0.00</span></div>
+                </div>
+                <div class="delivery-form">
+                    <h4>Delivery Address</h4>
+                    <input type="text" id="fullName" placeholder="Full Name" required>
+                    <input type="tel" id="phone" placeholder="Phone Number" required>
+                    <input type="text" id="address" placeholder="Address" required>
+                    <input type="text" id="city" placeholder="City" required>
+                    <input type="text" id="pincode" placeholder="Pincode" required>
+                </div>
+                <div class="payment-methods">
+                    <h4>Payment Method</h4>
+                    <div class="payment-option" onclick="selectPayment('cod')">
+                        <input type="radio" name="payment" id="cod" value="cod">
+                        <label for="cod">💵 Cash on Delivery</label>
+                    </div>
+                    <div class="payment-option" onclick="selectPayment('upi')">
+                        <input type="radio" name="payment" id="upi" value="upi">
+                        <label for="upi">📱 UPI</label>
+                    </div>
+                    <div class="payment-option" onclick="selectPayment('card')">
+                        <input type="radio" name="payment" id="card" value="card">
+                        <label for="card">💳 Credit/Debit Card</label>
+                    </div>
+                </div>
+                <div id="paymentDetails"></div>
+                <button class="pay-btn" onclick="placeOrder()">Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
